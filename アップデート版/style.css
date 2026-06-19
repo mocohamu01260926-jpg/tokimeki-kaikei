@@ -1,0 +1,473 @@
+﻿/* ============================================================
+   会計ときめきメモリーズ  style.css （デザイン全面刷新版）
+   ときめきメモリアル風：夕焼け教室・パステルUI・アニメ塗り立ち絵
+   背景／キャラは art.js のインラインSVGを使用
+   ============================================================ */
+
+:root {
+  --pink: #ff84b8;
+  --pink-deep: #e8468a;
+  --pink-soft: #ffe1ee;
+  --cream: #fff6ea;
+  --navy: #2c3e66;
+  --navy-dark: #1d2a47;
+  --gold: #ffcf4a;
+  --ink: #4a3340;
+  --sky-blue: #6fb7ff;
+  --board: #2f5a44;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0e0a14;
+  font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Meiryo", sans-serif;
+  color: var(--ink);
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.hidden { display: none !important; }
+
+/* ---------- ステージ（16:9） ---------- */
+.stage {
+  position: relative;
+  width: 96vw; max-width: 1320px;
+  aspect-ratio: 16 / 9; max-height: 96vh;
+  overflow: hidden; border-radius: 16px;
+  box-shadow: 0 0 0 5px #3a2b44, 0 0 0 9px #221826, 0 18px 60px rgba(0,0,0,0.7);
+  background: #2a1f30;
+}
+.screen { position: absolute; inset: 0; z-index: 5; }
+
+/* ============================================================
+   背景
+   ============================================================ */
+.bg {
+  position: absolute; inset: 0; z-index: 1;
+  background: url("背景デザイン.png") center/cover no-repeat;
+  image-rendering: auto;
+}
+
+.bg-vignette {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(60,20,40,0.28) 100%);
+}
+
+/* 黒板メモは背景素材の板書を活かすため非表示（必要なら表示に戻す） */
+.board-overlay { display: none; }
+.board-overlay.show {
+  position: absolute; z-index: 3; pointer-events: none;
+  left: 36%; top: 17%; width: 21%;
+  padding: 8px 14px; text-align: center;
+  background: #1d3b2c;
+  border: 2px dashed rgba(243,244,230,0.6); border-radius: 10px;
+  color: #f3f4e6; text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  font-family: "Yu Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+}
+.board-note {
+  font-size: clamp(12px, 1.35vw, 20px); line-height: 1.55;
+  white-space: pre-line; letter-spacing: 1px;
+  animation: chalkIn 0.6s ease;
+}
+@keyframes chalkIn { 0%{opacity:0; filter:blur(3px)} 100%{opacity:1; filter:blur(0)} }
+
+/* 舞う光の粒 */
+.dust-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.dust {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,245,210,0.95), rgba(255,225,160,0));
+  animation: dustFloat linear infinite;
+}
+@keyframes dustFloat {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  85%  { opacity: 0.7; }
+  100% { transform: translateY(-120px) translateX(24px); opacity: 0; }
+}
+
+/* ============================================================
+   キャラクター（SVG立ち絵）
+   ============================================================ */
+.character-area {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+}
+.character { position: absolute; inset: 0; }
+/* 先生の顔（提供素材の表情）。背景に焼き込まれた先生の頭部にピタリと重ねる */
+.char-face-img {
+  position: absolute;
+  left: 6.4%;
+  top: 19.6%;
+  height: 70%;
+  width: auto;
+  z-index: 2;
+  image-rendering: auto;
+  transform-origin: 50% 100%;
+  user-select: none;
+}
+/* 表情切り替え時に軽くはずむ */
+.char-bounce .char-face-img { animation: bounceOnce 0.35s ease; }
+@keyframes bounceOnce { 0%{transform:scale(1)} 40%{transform:scale(1.03,0.98) translateY(4px)} 100%{transform:scale(1)} }
+
+/* 光の輪（正解時） */
+.character.glow-on::before {
+  content: ""; position: absolute; left: 21%; top: 42%;
+  width: 26%; aspect-ratio: 1; transform: translate(-50%,-50%);
+  background: radial-gradient(circle, rgba(255,220,130,0.6), transparent 62%);
+  z-index: -1; animation: glowPulse 1s ease;
+}
+@keyframes glowPulse { 0%{opacity:0;transform:translate(-50%,-50%) scale(0.6)} 50%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)} }
+
+/* リアクション吹き出し（先生の頭の右上に表示） */
+.reaction-bubble {
+  position: absolute; top: 19%; left: 27%; z-index: 8; pointer-events: none;
+  background: #fff; color: var(--pink-deep); font-weight: bold;
+  padding: 10px 18px; border-radius: 18px; font-size: clamp(13px,1.3vw,19px);
+  border: 3px solid var(--pink); white-space: nowrap;
+  box-shadow: 0 5px 0 rgba(232,70,138,0.3);
+  animation: bubblePop 0.4s ease;
+}
+.reaction-bubble::after {
+  content: ""; position: absolute; bottom: -14px; left: 24px;
+  border: 8px solid transparent; border-top-color: var(--pink);
+}
+@keyframes bubblePop { 0%{transform:scale(0.4);opacity:0} 60%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+
+/* ============================================================
+   ステータスパネル
+   ============================================================ */
+/* ステータス：背景に焼き込まれた旧2段枠を覆い、3段ゲージとして描画 */
+.status-overlay { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.status-overlay::before {
+  content: "";
+  position: absolute;
+  right: 0.6%;
+  top: 0.65%;
+  width: 34.8%;
+  height: 12.2%;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, #8b4328 0 3.2%, transparent 3.2% 96.8%, #8b4328 96.8% 100%),
+    linear-gradient(180deg, #9f552f 0 9%, #5b241d 9% 14%, #fff3d6 14% 82%, #6d2c20 82% 88%, #9b512d 88% 100%);
+  border: 4px solid #2b1520;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 3px #c9864a,
+    inset 0 0 0 7px rgba(93, 37, 27, 0.72),
+    0 4px 0 rgba(40, 17, 20, 0.55);
+}
+.status-overlay::after {
+  content: "";
+  position: absolute;
+  right: 1.7%;
+  top: 3.15%;
+  width: 32.4%;
+  height: 7.4%;
+  z-index: 0;
+  background: linear-gradient(180deg, #fff8e6, #f4d7aa);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5);
+}
+.status-label {
+  position: absolute;
+  left: 70.8%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #4a1714;
+  font-weight: bold;
+  font-size: clamp(11px, 1.16vw, 17px);
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+}
+.status-label1 { top: 4.1%; }
+.status-label2 { top: 8.45%; }
+.status-icon {
+  width: 1.35em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15em;
+  color: #d94c76;
+  text-shadow: 1px 1px 0 #2a0f16;
+}
+.sbar {
+  position: absolute; left: 83.8%; width: 10.9%; height: 1.45%;
+  border-radius: 7px; overflow: hidden; z-index: 1;
+  background: linear-gradient(180deg, #24100f, #5a2b1f);
+  box-shadow: 0 0 0 2px #1d0b16, inset 0 2px 3px rgba(255,255,255,0.12);
+}
+.sbar1 { top: 4.0%; }
+.sbar2 { top: 8.35%; }
+.gauge-fill {
+  height: 100%; width: 0%; border-radius: 7px; position: relative;
+  transition: width 0.7s cubic-bezier(.3,1.4,.5,1);
+}
+.gauge-fill::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%);
+  background-size: 200% 100%; animation: shine 2.6s linear infinite;
+}
+@keyframes shine { 0%{background-position:120% 0} 100%{background-position:-120% 0} }
+.gauge-affection { background: linear-gradient(90deg, #ff9ac1, #e8468a); }
+.gauge-accounting { background: linear-gradient(90deg, #8fd0ff, #2f7fe0); }
+.gauge-reaction  { background: linear-gradient(90deg, #ffe08a, #ffae2e); }
+/* 数値：背景素材の「0」を覆う位置に重ねる（クリーム色の小背景でマスク） */
+.sval {
+  position: absolute; left: 95.6%; width: 2.1%; text-align: center; z-index: 1;
+  font-weight: bold; font-size: clamp(12px,1.45vw,21px); line-height: 1; color: #4a1714;
+  background: #f8e6c5; border-radius: 3px;
+}
+.sval1 { top: 3.55%; }
+.sval2 { top: 7.9%; }
+
+/* 章タイトル：背景素材の左上プレート（緑）に文字だけ重ねる
+   緑の小背景で焼き込み文字をマスクし、動的な章名を中央表示。枠は背景素材のまま */
+.chapter-overlay {
+  position: absolute; left: 1.1%; top: 2%; width: 15.75%; height: 5.45%; z-index: 9;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 1px 6px; pointer-events: none;
+  background: #2a4034; border-radius: 5px;
+  color: #fff8ec; font-weight: bold; line-height: 1.2; white-space: pre-line;
+  font-size: clamp(11px, 1.15vw, 16px);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+}
+
+/* ============================================================
+   セリフウィンドウ・選択肢
+   ============================================================ */
+/* ---- 共通：濃い緑＋金の装飾フレーム ---- */
+/* 会話ウィンドウ（下部固定） */
+.dialogue-area {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  width: 96%; z-index: 7;
+}
+.dialogue-window {
+  position: relative;
+  background:
+    radial-gradient(120% 140% at 50% 0%, #2c6048 0%, #1d4131 60%, #16311f 100%);
+  border: 4px solid #d8b25a; border-radius: 16px;
+  padding: 24px 30px 30px; min-height: 150px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,236,180,0.25),
+    0 0 0 3px #5e421e,
+    0 10px 26px rgba(0,0,0,0.5);
+}
+/* 右下のキラリ */
+.dialogue-window::after {
+  content: "✦"; position: absolute; right: 18px; bottom: 12px;
+  color: #ffe6a0; font-size: 22px; opacity: 0.85;
+}
+/* 名前プレート（会話枠の上・左に独立表示） */
+.speaker-name {
+  position: absolute; top: -24px; left: 26px; z-index: 2;
+  background: linear-gradient(180deg, #2c6048, #1d4131);
+  border: 3px solid #d8b25a; border-radius: 12px;
+  color: #fff8ec; padding: 6px 22px;
+  font-weight: bold; font-size: clamp(15px,1.4vw,21px);
+  box-shadow: 0 0 0 2px #5e421e, 0 4px 10px rgba(0,0,0,0.4);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+.dialogue-text {
+  font-size: clamp(18px,1.85vw,27px); line-height: 1.65; color: #fff8ec;
+  margin-top: 6px; min-height: 2.6em; white-space: pre-wrap;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+}
+.continue-hint {
+  position: absolute; right: 46px; bottom: 12px;
+  font-size: 1.2rem; color: #ffe6a0;
+  animation: hintBob 0.9s ease-in-out infinite;
+}
+@keyframes hintBob { 0%,100%{transform:translateY(0);opacity:1} 50%{transform:translateY(4px);opacity:0.4} }
+
+/* ---- 選択肢：画面中央に浮かぶ縦並びの装飾ボックス ---- */
+.choices-area {
+  position: absolute; left: 31%; width: 41%; top: 5%; bottom: 33%; z-index: 8;
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}
+.choice-btn {
+  position: relative; font-family: inherit;
+  font-size: clamp(16px,1.7vw,24px); line-height: 1.4; text-align: center;
+  color: #fff8ec; cursor: pointer;
+  background:
+    radial-gradient(120% 160% at 50% 0%, #2c6048 0%, #1d4131 65%, #16311f 100%);
+  border: 4px solid #d8b25a; border-radius: 14px;
+  padding: 16px 42px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,236,180,0.25),
+    0 0 0 3px #5e421e,
+    0 6px 14px rgba(0,0,0,0.45);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  transition: transform 0.12s, filter 0.12s;
+  animation: choiceIn 0.35s ease both;
+}
+@keyframes choiceIn { 0%{opacity:0; transform:translateY(10px) scale(0.96)} 100%{opacity:1; transform:none} }
+/* キラリ装飾（左上）とハート（右） */
+.choice-btn::before {
+  content: "✦"; position: absolute; left: 12px; top: 8px;
+  color: #ffe6a0; font-size: 0.85em; opacity: 0.9;
+}
+.choice-btn::after {
+  content: "♥"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: #ff9ac1; font-size: 0.95em; text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+}
+.choice-btn:hover { transform: translateY(-3px); filter: brightness(1.12); border-color: #ffe6a0; }
+.choice-btn:active { transform: translateY(1px); }
+.choice-btn.picked { filter: brightness(1.2); border-color: #fff; box-shadow: inset 0 0 0 2px rgba(255,236,180,0.4), 0 0 0 3px #5e421e, 0 0 18px rgba(255,220,140,0.8); animation: pickPulse 0.3s ease; }
+.choice-btn:disabled { cursor: default; opacity: 0.5; }
+@keyframes pickPulse { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+
+/* 「次へ／結果を見る」ボタン：装飾なし・コンパクト中央 */
+.choice-btn.next-btn { padding: 14px 36px; }
+.choice-btn.next-btn::before { content: none; }
+.choice-btn.next-btn::after { content: none; }
+
+/* ---- 用語ミニ解説（会話枠の上に表示） ---- */
+.term-box {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 32%;
+  width: 80%; z-index: 8; padding: 12px 22px;
+  background: linear-gradient(180deg,#fffce9,#fff3d2);
+  border: 3px solid #d8b25a; border-radius: 14px;
+  box-shadow: 0 0 0 2px #5e421e, 0 6px 16px rgba(0,0,0,0.4);
+  font-size: clamp(14px,1.4vw,20px); line-height: 1.55;
+  animation: bubblePop 0.4s ease;
+}
+.term-icon { font-size: 1.2em; margin-right: 6px; }
+.term-name { font-weight: bold; color: #c98a00; margin-right: 8px; }
+.term-desc { color: var(--ink); }
+
+/* ============================================================
+   タイトル画面（提供素材のオープニング画像をそのまま使用）
+   ============================================================ */
+.title-screen {
+  z-index: 20; overflow: hidden;
+  background: url("開始画面.png") center/cover no-repeat;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+/* 画像の上に置く「はじめる」ボタン（下部中央） */
+.title-start-btn {
+  font-family: inherit; cursor: pointer; border: 3px solid #fff;
+  margin-bottom: 4%;
+  font-size: clamp(18px,2vw,32px); font-weight: bold; color: #fff;
+  background: linear-gradient(180deg, var(--pink), var(--pink-deep));
+  padding: 14px 56px; border-radius: 44px;
+  box-shadow: 0 7px 0 #b32f68, 0 10px 22px rgba(0,0,0,0.35);
+  transition: transform 0.14s, filter 0.14s;
+  animation: btnPulse 1.6s ease-in-out infinite;
+}
+.title-start-btn:hover { filter: brightness(1.07); }
+.title-start-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #b32f68; animation: none; }
+@keyframes btnPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+.btn { font-family: inherit; cursor: pointer; border: none; }
+.btn-start {
+  margin-top: 14px; font-size: clamp(18px,1.9vw,30px); font-weight: bold; color: #fff;
+  background: linear-gradient(180deg, var(--pink), var(--pink-deep));
+  padding: 15px 48px; border-radius: 44px;
+  box-shadow: 0 7px 0 #b32f68, 0 10px 22px rgba(0,0,0,0.3);
+  transition: transform 0.14s, filter 0.14s;
+  animation: btnPulse 1.8s ease-in-out infinite;
+}
+@keyframes btnPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+.btn-start:hover { filter: brightness(1.07); }
+.btn-start:active { transform: translateY(4px); box-shadow: 0 3px 0 #b32f68; animation: none; }
+
+/* ============================================================
+   エンディング画面
+   ============================================================ */
+.ending-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 8px; padding: 0 0 28px; overflow-y: auto; text-align: center;
+  background: url("エンディング画面.png") center/cover no-repeat;
+  z-index: 25;
+}
+.ending-char-frame {
+  width: clamp(150px,16vw,200px); height: clamp(150px,16vw,200px);
+  margin: 0 auto; flex-shrink: 0;
+  display: flex; justify-content: center; align-items: center;
+  border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #fff3e0, #ffd9b0);
+  border: 5px solid #fff; box-shadow: 0 6px 16px rgba(80,30,60,0.35);
+}
+.ending-face-img { width: 116%; height: auto; margin-top: 6%; }
+.ending-badge { display: none; }
+.ending-title { display: none; }
+.ending-text  { display: none; }
+.ending-scores {
+  margin: 6px 0; display: flex; gap: 28px; font-size: clamp(15px,1.4vw,20px); font-weight: bold;
+  color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+  background: rgba(0,0,0,0.45); padding: 8px 24px; border-radius: 12px;
+}
+.ending-scores b { color: #ffe08a; font-size: 1.3em; }
+
+/* ============================================================
+   演出レイヤー
+   ============================================================ */
+.heart-layer, .sparkle-layer, .confetti-layer, .pop-layer {
+  position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden;
+}
+.flash-layer {
+  position: absolute; inset: 0; z-index: 14; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,140,190,0.5), transparent 70%); opacity: 0;
+}
+.flash-layer.flash-on { animation: flashPink 0.7s ease; }
+@keyframes flashPink { 0%{opacity:0} 30%{opacity:1} 100%{opacity:0} }
+
+.heart { position: absolute; bottom: 12%; font-size: 28px; animation: floatUp 2.2s ease-out forwards; }
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(-360px) scale(1.2) rotate(20deg); opacity: 0; }
+}
+.sparkle { position: absolute; font-size: 24px; animation: sparklePop 1s ease-out forwards; }
+@keyframes sparklePop {
+  0% { transform: scale(0) rotate(0); opacity: 0; }
+  40% { transform: scale(1.4) rotate(90deg); opacity: 1; }
+  100% { transform: scale(0.4) rotate(180deg); opacity: 0; }
+}
+.confetti { position: absolute; top: -20px; width: 12px; height: 18px; animation: confettiFall linear forwards; }
+@keyframes confettiFall { 0%{transform:translateY(0) rotate(0);opacity:1} 100%{transform:translateY(760px) rotate(720deg);opacity:0.9} }
+
+.pop-text {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%,-50%);
+  font-size: clamp(34px,4vw,58px); font-weight: bold; color: var(--pink-deep);
+  text-shadow: 3px 3px 0 #fff, 5px 5px 0 rgba(0,0,0,0.12);
+  animation: popText 1.1s ease forwards;
+}
+@keyframes popText {
+  0% { transform: translate(-50%,-50%) scale(0.2) rotate(-8deg); opacity: 0; }
+  35% { transform: translate(-50%,-50%) scale(1.2) rotate(4deg); opacity: 1; }
+  70% { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(-50%,-60%) scale(1); opacity: 0; }
+}
+
+/* 画面揺れ（不正解） */
+.stage.shake { animation: shake 0.5s ease; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-12px)}
+  40%{transform:translateX(10px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(6px)}
+}
+
+/* 章フェード */
+.screen.fade-in { animation: fadeIn 0.7s ease; }
+@keyframes fadeIn { 0%{opacity:0} 100%{opacity:1} }
+
+/* 最終問題前の緊張演出 */
+.stage.tension::after {
+  content: ""; position: absolute; inset: 0; z-index: 13; pointer-events: none;
+  background: radial-gradient(circle, transparent 38%, rgba(20,0,10,0.6) 100%);
+  animation: tensionIn 1.4s ease forwards;
+}
+@keyframes tensionIn { 0%{opacity:0} 100%{opacity:1} }
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>会計ときめきメモリーズ 〜小田先生と放課後の選択〜</title>
+  <link rel="stylesheet" href="style.css?v=18" />
+</head>
+<body>
+  <div id="stage" class="stage">
+
+    <!-- 背景（提供素材の教室画像をCSSで表示） -->
+    <div id="bg" class="bg"></div>
+    <!-- 黒板に重ねるチョーク文字（章ごとに変化） -->
+    <div class="board-overlay">
+      <div id="boardNote" class="board-note"></div>
+    </div>
+
+    <!-- 演出レイヤー -->
+    <div id="heartLayer" class="heart-layer"></div>
+    <div id="sparkleLayer" class="sparkle-layer"></div>
+    <div id="confettiLayer" class="confetti-layer"></div>
+    <div id="flashLayer" class="flash-layer"></div>
+    <div id="popLayer" class="pop-layer"></div>
+
+    <!-- ========== タイトル画面（提供素材のオープニング画像） ========== -->
+    <div id="titleScreen" class="screen title-screen">
+      <button id="startBtn" class="title-start-btn">▶ はじめる</button>
+    </div>
+
+    <!-- ========== ゲーム画面 ========== -->
+    <div id="gameScreen" class="screen game-screen hidden">
+
+      <!-- 章タイトル：背景素材の左上プレートに文字だけ重ねる -->
+      <div id="chapterBar" class="chapter-overlay"></div>
+
+      <!-- ステータス：右上枠に、ときめき度・会計理解度の2行を表示 -->
+      <div class="status-overlay">
+        <div class="status-label status-label1"><span class="status-icon">♥</span><span>ときめき度</span></div>
+        <div class="status-label status-label2"><span class="status-icon">▣</span><span>会計理解度</span></div>
+        <div class="sbar sbar1"><div id="affectionGauge" class="gauge-fill gauge-affection"></div></div>
+        <div class="sbar sbar2"><div id="accountingGauge" class="gauge-fill gauge-accounting"></div></div>
+        <span id="affectionValue" class="sval sval1">0</span>
+        <span id="accountingValue" class="sval sval2">0</span>
+      </div>
+
+      <!-- 先生の立ち絵（表情差分を差し替え表示） -->
+      <div class="character-area">
+        <div id="character" class="character teacher">
+          <img id="charFace" class="char-face-img" alt="小田先生" />
+          <div id="reactionBubble" class="reaction-bubble hidden"></div>
+        </div>
+      </div>
+
+      <!-- 選択肢（画面中央に浮かぶ縦並びボックス） -->
+      <div id="choicesArea" class="choices-area hidden"></div>
+
+      <!-- 用語ミニ解説（会話枠の上に表示） -->
+      <div id="termBox" class="term-box hidden">
+        <span class="term-icon">📖</span>
+        <span id="termName" class="term-name"></span>
+        <span id="termDesc" class="term-desc"></span>
+      </div>
+
+      <!-- セリフウィンドウ（下部固定） -->
+      <div class="dialogue-area">
+        <div id="speakerName" class="speaker-name">小田先生</div>
+        <div class="dialogue-window">
+          <div id="dialogueText" class="dialogue-text"></div>
+          <div id="continueHint" class="continue-hint hidden">▼</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== エンディング画面（表情差分のポートレートは廃止） ========== -->
+    <div id="endingScreen" class="screen ending-screen hidden">
+      <div id="endingBadge" class="ending-badge"></div>
+      <h2 id="endingTitle" class="ending-title"></h2>
+      <p id="endingText" class="ending-text"></p>
+      <div class="ending-scores">
+        <span>💗 ときめき度 <b id="endAffection">0</b></span>
+        <span>📘 会計理解度 <b id="endAccounting">0</b></span>
+      </div>
+      <button id="restartBtn" class="btn btn-start">🔁 もう一度プレイ</button>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
